@@ -29,6 +29,8 @@ jobs:
               env:
                   NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
               run: npm ci
+            - name: Install XML validator
+              run: sudo apt-get update && sudo apt-get install -y libxml2-utils
             - name: Identify added canteen
               id: canteen
               env:
@@ -58,13 +60,15 @@ jobs:
                       appendFileSync(process.env.GITHUB_OUTPUT, `${key}=${value}\n`);
                   }
                   NODE
-            - name: Test canteen and generate feeds
+            - name: Test canteen, generate and validate feeds
               id: canteen-test
               env:
                   PROVIDER: ${{ steps.canteen.outputs.provider }}
                   PROJECT: ${{ steps.canteen.outputs.project }}
                   INSTITUTION: ${{ steps.canteen.outputs.institution }}
-              run: node src/utils/test_canteen.js --provider "$PROVIDER" --project "$PROJECT" --institution "$INSTITUTION"
+              run: |
+                  node src/utils/test_canteen.js --provider "$PROVIDER" --project "$PROJECT" --institution "$INSTITUTION"
+                  npm test
             - name: Upload generated feeds
               id: upload-feeds
               if: steps.canteen-test.outcome == 'success'
