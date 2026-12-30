@@ -38,6 +38,8 @@ jobs:
             - name: Install package.json
               run: |
                   npm install
+            - name: Install XML validator
+              run: sudo apt-get update && sudo apt-get install -y libxml2-utils
             - name: Restore feed cache # only for partial runs, to preserve full feeds.
               if: inputs.type == 'partial' || github.event.schedule == '0 6 * * 0,2-6'
               uses: actions/cache/restore@v5
@@ -52,6 +54,8 @@ jobs:
               if: inputs.type == 'partial' || github.event.schedule == '0 6 * * 0,2-6'
               run: |
                   npm run start
+            - name: Validate all OpenMensa feeds
+              run: npm test
             - name: Setup Pages
               uses: actions/configure-pages@v6
             - name: Build

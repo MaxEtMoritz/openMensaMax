@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "start:allweeks": "node src/index.js preview",
+    "test": "xmllint --nonet --noout --schema src/open-mensa-v2.xsd pages/feeds/*.xml",
     "dec": "tsc"
   },
   "repository": {
